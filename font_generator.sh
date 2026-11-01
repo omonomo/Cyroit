@@ -103,7 +103,7 @@ address_init() {
     address_ss_escape=$((address_ss_ambiguous + 128)) # ss置換のエスケープ文字アドレス(細いバックスラッシュ) ※リガチャ用1スロット
     address_ss_equal=$((address_ss_escape + 4)) # ss置換の太字=アドレス ※リガチャ用1スロット
     address_ss_hyphen=$((address_ss_equal + 4)) # ss置換の横棒アドレス(ハイフン)
-    address_ss_small=$((address_ss_hyphen + 4 + 74)) # ss置換の大文字と同じ形状の小文字アドレス
+    address_ss_small=$((address_ss_hyphen + 4 + 119)) # ss置換の大文字と同じ形状の小文字アドレス
     address_ss_katakana=$((address_ss_small + 45)) # ss置換のヘベペアドレス
     address_ss_liga=$((address_ss_katakana + 3)) # ss置換の独自リガチャアドレス
     address_ss_zero2=$((address_ss_liga + 8)) # ss置換のドット0アドレス
@@ -111,7 +111,7 @@ address_init() {
     num_ss_glyphs_former=$((address_ss_braille - address_ss_start)) # ss置換のグリフ数(点字の前まで)
     num_ss_glyphs_latter=$((address_ss_end + 1 - address_ss_braille)) # ss置換のグリフ数(点字から後)
     num_ss_glyphs=$((address_ss_end + 1 - address_ss_start)) # ss置換の総グリフ数
-    num_ss_correct="160" # ss用スロット確保時の補正値(変体仮名の異体字が全て収まらない場合変更)
+    num_ss_correct="205" # ss用スロット確保時の補正値(変体仮名の異体字が全て収まらない場合変更)
 
     lookupIndex_replace=${lookupIndex_addition} # 単純置換のlookupナンバー
     num_replace_lookups="13" # 単純置換のルックアップ数 (lookupの数を変えた場合はtable_modificatorの値とcalt_table_makerの内容も変更すること)
@@ -205,7 +205,7 @@ weight_kana_others_regular="-2" # 仮名フォントのその他レギュラー
 weight_kana_others_bold="-12" # 仮名フォントのその他ボールド
 
 weight_small_kana_regular="10" # 小仮名拡張レギュラー
-weight_small_kana_bold="4" # 小仮名拡張ボールド(weight_kana_boldは適用しない)
+weight_small_kana_bold="6" # 小仮名拡張ボールド(weight_kana_boldは適用しない)
 
 # 直角二等辺三角形用
 scale_width_triangle="94.8" # 直角二等辺三角形のX座標拡大率
@@ -5005,7 +5005,7 @@ while (i < SizeOf(input_list))
     Copy()
     Select(${address_store_otherspace}); PasteInto()
     OverlapIntersect()
-    Move(0, -208)
+    Move(0, -208 - 84)
     SetWidth(1000)
 
     Select(65552); Clear() # Temporary glyph
@@ -5024,7 +5024,7 @@ while (i < SizeOf(input_list))
     Copy()
     Select(${address_store_otherspace} + 1); PasteInto()
     OverlapIntersect()
-    Move(-228, -208)
+    Move(-228, -208 - 84)
     SetWidth(500)
 
 # 幅無し
@@ -10556,20 +10556,17 @@ while (i < SizeOf(input_list))
     Select(65555); Clear() # Temporary glyph
 
 # object replacement character
-    Select(${address_store_otherspace} + 1); Copy() # 保管したその他の半角スペース
+    Select(0u2588); Copy() # █
     Select(0ufffc); Paste()
-    VFlip()
-    CorrectDirection()
-    Move(0, 808)
-    Select(${address_store_otherspace} + 1); Copy() # 保管したその他の半角スペース
-    Select(0ufffc); PasteInto()
+    Scale(100, 80); Move(0, -28)
+
     Select(0u2503); Copy() # ┃
     Select(65552); Paste() # Temporary glyph
-    Scale(55, 45); Copy()
+    Scale(55, 45); HFlip(); Copy()
     Select(0ufffc); PasteWithOffset(-228, 69)
     Select(0u2503); Copy() # ┃
     Select(65552); Paste() # Temporary glyph
-    Scale(55, 12); Copy()
+    Scale(55, 12); HFlip(); Copy()
     Select(0ufffc); PasteWithOffset(-228, -273)
     SetWidth(500)
     Select(65552); Clear() # Temporary glyph
@@ -11193,6 +11190,33 @@ while (i < SizeOf(input_list))
 
     Select(65552); Clear() # Temporary glyph
 
+# 小仮名拡張追加 (address_vert_mm が変化するので注意)
+    Print("Edit small kana glyphs")
+
+    kana = [0u304d, 0u304f, 0u3053, 0u3055, 0u3057, 0u3059, 0u305b, 0u305d,\
+            0u305f, 0u3061, 0u3066, 0u3068, 0u306a, 0u306b, 0u306c, 0u306d,\
+            0u306e, 0u306f, 0u3072, 0u3075, 0u3078, 0u307b, 0u307e, 0u307f,\
+            0u3080, 0u3081, 0u3082, 0u3089, 0u308a, 0u308b, 0u308c, 0u308d,\
+            0u3090, 0u3091, 0u3092, 0u3093, 0u30ad, 0u30b3, 0u30b5, 0u30bb,\
+            0u30bd, 0u30bf, 0u30c1, 0u30c6, 0u30ca, 0u30cb, 0u30cd, 0u30ce,\
+            0u30de, 0u30df, 0u30e1, 0u30e2, 0u30f0, 0u30f1, 0u30f2, 0u30f3,\
+            0u1b121] # き-そ, た-ね, の-み, む-ろ, ゐ-セ, ソ-ノ, マ-ン, 𛄡
+    k = 0
+    while (k < SizeOf(kana))
+        Select(kana[k]); Copy()
+        Select(0u1b130 + k); Paste()
+        Scale(80, 80, 500, 0)
+        if (input_list[i] == "${input_kana_regular}")
+            ChangeWeight(${weight_small_kana_regular})
+        else
+            ChangeWeight(${weight_small_kana_bold}) # 他のグリフとは別でウェイトを調整
+        endif
+        # CorrectDirection() # CorrectDirection すると太字の「む」の丸がつぶれる
+        Move(0, -9)
+        SetWidth(1000)
+        k += 1
+    endloop
+
 # ひらがなを少し左右に移動
     if ("${draft_flag}" == "false")
         Print("Move hiragana glyphs")
@@ -11461,7 +11485,9 @@ while (i < SizeOf(input_list))
 # ラテン文字、ギリシア文字、キリル文字等のウェイト調整
     if ("${draft_flag}" == "false")
         Print("Edit latin greek cyrillic weight of glyphs")
-        Select(0u00a1, 0u0173) # Latin
+        Select(0u00c0, 0u00d6) # À-Ö
+        Select(0u00d8, 0u00f6) # Ø-ö
+        Select(0u00f8, 0u0173) # ø-ų
         SelectMore(0u0174, 0u0175) # Ŵŵ
         SelectMore(0u0176, 0u0179) # ŶŷŸŹ
         SelectMore(0u017a) # ź latin フォント優先、kana フォントで上書きの場合、形が崩れるので注意
@@ -11469,50 +11495,63 @@ while (i < SizeOf(input_list))
         SelectMore(0u017c) # ż latin フォント優先、kana フォントで上書きの場合、形が崩れるので注意
         SelectMore(0u017d) # Ž
         SelectMore(0u017e) # ž latin フォント優先、kana フォントで上書きの場合、形が崩れるので注意
-        SelectMore(0u017f, 0u019c)
-        SelectMore(0u019e, 0u01c3)
+        SelectMore(0u017f, 0u019c) # ſ-Ɯ
+        SelectMore(0u019e, 0u01bf) # ƞ-ƿ
  #        SelectMore(0u01c4, 0u01cc) # リガチャ
-        SelectMore(0u01cd, 0u01ee)
+        SelectMore(0u01cd, 0u01ee) # Ǎ-Ǯ
         SelectMore(0u01f0) # ǰ
  #        SelectMore(0u01f1, 0u01f3) # リガチャ
         SelectMore(0u01f4, 0u01f5) # Ǵǵ
-        SelectMore(0u01f7, 0u026d)
+        SelectMore(0u01f7, 0u026d) # Ƿ-ɭ
  #        SelectMore(0u026e) # リガチャ
-        SelectMore(0u026f, 0u028c)
+        SelectMore(0u026f, 0u028c) # ɯ-ʌ
         SelectMore(0u028d) # ʍ
         SelectMore(0u028e, 0u028f) # ʎʏ
-        SelectMore(0u0294, 0u02a2)
+        SelectMore(0u0294, 0u02a2) # ʔ-ʢ
  #        SelectMore(0u02a3, 0u02ac) # リガチャ
         SelectMore(0u02ad, 0u02af) # ʭʮʯ
-        SelectMore(0u02b9, 0u02bf) # 装飾文字
- #        SelectMore(0u02c0, 0u02c1) # ˀˁ
-        SelectMore(0u02c2, 0u02df) # 装飾文字
-        SelectMore(0u02e5, 0u02ff) # 装飾文字
         SelectMore(0u0372, 0u03ff) # Greek
         SelectMore(0u0400, 0u04ff) # Cyrillic
         SelectMore(0u1d05) # ᴅ
         SelectMore(0u1d07) # ᴇ
-        SelectMore(0u1e00, 0u1e3d)
+        SelectMore(0u1e00, 0u1e3d) # Ḁ-ḽ
         SelectMore(0u1e3e) # Ḿ
         SelectMore(0u1e3f) # ḿ
         SelectMore(0u1e40) # Ṁ
         SelectMore(0u1e41) # ṁ
         SelectMore(0u1e42) # Ṃ
-        SelectMore(0u1e43, 0u1e7f)
+        SelectMore(0u1e43, 0u1e7f) # ṃ-ṿ
         SelectMore(0u1e80, 0u1e89) # Ẁ-ẉ
-        SelectMore(0u1e8a, 0u1e92)
+        SelectMore(0u1e8a, 0u1e92) # Ẋ-Ẓ
         SelectMore(0u1e93) # ẓ latin フォント優先、kana フォントで上書きの場合、形が崩れるので注意
         SelectMore(0u1e94) # Ẕ
         SelectMore(0u1e95) # ẕ latin フォント優先、kana フォントで上書きの場合、形が崩れるので注意
-        SelectMore(0u1e96, 0u1e97)
+        SelectMore(0u1e96, 0u1e97) # ẖẗ
         SelectMore(0u1e98) # ẘ
-        SelectMore(0u1e99, 0u1efe)
+        SelectMore(0u1e99, 0u1efe) # ẙ-Ỿ
         SelectMore(0u1f00, 0u1f0e) # Greek
         SelectMore(0u1f10, 0u1f8e) # Greek
         SelectMore(0u1f90, 0u1fff) # Greek
-        SelectMore(0u2422) # ␢
         SelectMore(0u2c71) # ⱱ
         SelectMore(0ufb00, 0ufb04) # ﬀ-ﬄ
+        if (input_list[i] == "${input_kana_regular}")
+            ChangeWeight(${weight_kana_others_regular})
+            Move(0, -2)
+        else
+            ChangeWeight(${weight_kana_others_bold})
+            Move(12, -9)
+        endif
+        CorrectDirection()
+
+        Select(0u00a1, 0u00bf) # ¡-¿
+        SelectMore(0u00d7) # ×
+        SelectMore(0u00f7) # ÷
+        SelectMore(0u01c0, 0u01c3) # ǀ-ǃ
+        SelectMore(0u02b9, 0u02bf) # 装飾文字
+ #        SelectMore(0u02c0, 0u02c1) # ˀˁ
+        SelectMore(0u02c2, 0u02df) # 装飾文字
+        SelectMore(0u02e5, 0u02ff) # 装飾文字
+        SelectMore(0u2422) # ␢
         if (input_list[i] == "${input_kana_regular}")
             ChangeWeight(${weight_kana_others_regular})
             Move(0, -2)
@@ -11530,7 +11569,7 @@ while (i < SizeOf(input_list))
             Move(0, -2)
         else
             ChangeWeight(${weight_kana_others_bold})
-            Move(0, -9)
+            Move(12, -9)
         endif
         CorrectDirection()
 
@@ -11544,7 +11583,7 @@ while (i < SizeOf(input_list))
             Move(0, -2)
         else
             ChangeWeight(${weight_kana_others_bold})
-            Move(0, -9)
+            Move(12, -9)
         endif
         CorrectDirection()
 
@@ -11561,7 +11600,7 @@ while (i < SizeOf(input_list))
             Move(0, -2)
         else
             ChangeWeight(${weight_kana_others_bold})
-            Move(0, -9)
+            Move(12, -9)
         endif
         CorrectDirection()
         SetWidth(500)
@@ -11735,34 +11774,7 @@ while (i < SizeOf(input_list))
         j += 1
     endloop
 
-# 小仮名拡張追加 (address_vert_mm が変化するので注意)
-    Print("Edit small kana glyphs")
-
-    kana = [0u304d, 0u304f, 0u3053, 0u3055, 0u3057, 0u3059, 0u305b, 0u305d,\
-            0u305f, 0u3061, 0u3066, 0u3068, 0u306a, 0u306b, 0u306c, 0u306d,\
-            0u306e, 0u306f, 0u3072, 0u3075, 0u3078, 0u307b, 0u307e, 0u307f,\
-            0u3080, 0u3081, 0u3082, 0u3089, 0u308a, 0u308b, 0u308c, 0u308d,\
-            0u3090, 0u3091, 0u3092, 0u3093, 0u30ad, 0u30b3, 0u30b5, 0u30bb,\
-            0u30bd, 0u30bf, 0u30c1, 0u30c6, 0u30ca, 0u30cb, 0u30cd, 0u30ce,\
-            0u30de, 0u30df, 0u30e1, 0u30e2, 0u30f0, 0u30f1, 0u30f2, 0u30f3,\
-            0u1b121] # き-そ, た-ね, の-み, む-ろ, ゐ-セ, ソ-ノ, マ-ン, 𛄡
-    k = 0
-    while (k < SizeOf(kana))
-        Select(kana[k]); Copy()
-        Select(0u1b130 + k); Paste()
-        Scale(80, 80, 500, 0)
-        if (input_list[i] == "${input_kana_regular}")
-            ChangeWeight(${weight_small_kana_regular})
-        else
-            ChangeWeight(${weight_small_kana_bold}) # 他のグリフとは別でウェイトを調整
-        endif
-        CorrectDirection()
-        Move(0, -9)
-        SetWidth(1000)
-        k += 1
-    endloop
-
-    # 縦書き対応 (グリフそのまま、前の縦書き対応のカウンタ等をそのまま利用)
+# 小仮名拡張 (グリフそのまま、前の縦書き対応のカウンタ等をそのまま利用)
     vert += j
     j = 0
     while (j < 57)
@@ -18737,7 +18749,7 @@ while (i < \$argc)
     AddPosSub(lookupSub, glyphName)
 
     ss += 1
-# ss16 ハイフン、ダッシュ、マイナス、ギリシア文字、キリル文字を判別しやすくする
+# ss16 ハイフン、ダッシュ、マイナス、ギリシア文字、キリル文字等を判別しやすくする
     Print("ss16")
     lookupName = "'ss" + ToString(ss) + "' スタイルセット" + ToString(ss)
     lookupSub = lookupName + "サブテーブル"
@@ -18798,8 +18810,8 @@ while (i < \$argc)
             0u03a4, 0u03a5, 0u03a7, 0u03b3,\
             0u03bd, 0u03bf, 0u03c1, 0u03c3,\
             0u03c5, 0u03c7, 0u03d2, 0u03dc,\
-            0u03dd, 0u03f2, 0u03f3, 0u03f9,\
-            0u03fa] # ギリシア文字
+            0u03dd, 0u03f1, 0u03f2, 0u03f3,\
+            0u03f9, 0u03fa, 0u1d26] # ギリシア文字
 
     j = 0
     while (j < SizeOf(orig))
@@ -18807,6 +18819,14 @@ while (i < \$argc)
         if (WorthOutputting())
             Select(${address_store_underline} + 1); Copy()
             Select(k); Paste()
+            if (orig[j] == 0u03b3 \
+             || orig[j] == 0u03c1 \
+             || orig[j] == 0u03c7 \
+             || orig[j] == 0u03dd \
+             || orig[j] == 0u03f1 \
+             || orig[j] == 0u03f3)
+                Move(0, -100)
+            endif
             Select(orig[j]); Copy()
             Select(k); PasteInto()
             glyphName = GlyphInfo("Name")
@@ -18826,9 +18846,10 @@ while (i < \$argc)
             0u0441, 0u0443, 0u0445, 0u0455,\
             0u0456, 0u0458, 0u0474, 0u0475,\
             0u04ae, 0u04af, 0u04ba, 0u04bb,\
-            0u04c0, 0u04cf, 0u0501, 0u050c,\
-            0u051a, 0u051b, 0u051c, 0u051d,\
-            0u1d26] # キリル文字
+            0u04bd, 0u04c0, 0u04cf, 0u04e0,\
+            0u0500, 0u0501, 0u050c, 0u051a,\
+            0u051b, 0u051c, 0u051d, 0u1c82,\
+            0u1c83, 0u1c84, 0u1c85] # キリル文字
 
     j = 0
     while (j < SizeOf(orig))
@@ -18837,6 +18858,52 @@ while (i < \$argc)
             Select(${address_store_underline} + 1); Copy()
             Select(k); Paste()
             VFlip(); CorrectDirection()
+            if (orig[j] == 0u0440 \
+             || orig[j] == 0u0443 \
+             || orig[j] == 0u0458 \
+             || orig[j] == 0u04af \
+             || orig[j] == 0u051a \
+             || orig[j] == 0u051b)
+                Move(0, -100)
+            endif
+            Select(orig[j]); Copy()
+            Select(k); PasteInto()
+            glyphName = GlyphInfo("Name")
+            Select(orig[j])
+            AddPosSub(lookupSub, glyphName)
+        endif
+        j += 1
+        k += 1
+    endloop
+
+    orig = [0u0184, 0u01a7, 0u01b7, 0u01bc,\
+            0u01bd, 0u01bf, 0u024c, 0u0261,\
+            0u028b, 0u0292, 0u054d, 0u054f,\
+            0u0555, 0u0563, 0u0566, 0u0570,\
+            0u0578, 0u057d, 0u0581, 0u0585,\
+            0u1d04, 0u1d0f, 0u1d11, 0u1d1c,\
+            0u1d20, 0u1d21, 0u1d22, 0u1d28,\
+            0u1e9d, 0u2374, 0ua731, 0ua76a,\
+            0ua76e, 0ua76f, 0ua7ab, 0ua7ae,\
+            0uab35] # ラテン文字
+
+    j = 0
+    while (j < SizeOf(orig))
+        Select(orig[j])
+        if (WorthOutputting())
+            Select(${address_store_otherspace} + 1); Copy()
+            Select(k); Paste()
+            if (orig[j] == 0u01bd \
+             || orig[j] == 0u01bf \
+             || orig[j] == 0u0261 \
+             || orig[j] == 0u0292 \
+             || orig[j] == 0u0563 \
+             || orig[j] == 0u0566 \
+             || orig[j] == 0u0581 \
+             || orig[j] == 0u2374 \
+             || orig[j] == 0ua76f)
+                Move(0, -100)
+            endif
             Select(orig[j]); Copy()
             Select(k); PasteInto()
             glyphName = GlyphInfo("Name")
@@ -20641,7 +20708,7 @@ while (i < \$argc)
     SetWidth(${width_hankaku})
     k += 1
 
-# 下線の付いたギリシア文字、キリル文字を作り直し
+# 下線の付いたギリシア文字、キリル文字等を作り直し
     Print("Edit underlined Greek and Cyrillic glyphs")
 
     orig = [0u037f, 0u0391, 0u0392, 0u0395,\
@@ -20650,8 +20717,8 @@ while (i < \$argc)
             0u03a4, 0u03a5, 0u03a7, 0u03b3,\
             0u03bd, 0u03bf, 0u03c1, 0u03c3,\
             0u03c5, 0u03c7, 0u03d2, 0u03dc,\
-            0u03dd, 0u03f2, 0u03f3, 0u03f9,\
-            0u03fa] # ギリシア文字
+            0u03dd, 0u03f1, 0u03f2, 0u03f3,\
+            0u03f9, 0u03fa, 0u1d26] # ギリシア文字
 
     j = 0
     while (j < SizeOf(orig))
@@ -20659,6 +20726,14 @@ while (i < \$argc)
         if (WorthOutputting())
             Select(${address_store_underline} + 1); Copy()
             Select(k); Paste()
+            if (orig[j] == 0u03b3 \
+             || orig[j] == 0u03c1 \
+             || orig[j] == 0u03c7 \
+             || orig[j] == 0u03dd \
+             || orig[j] == 0u03f1 \
+             || orig[j] == 0u03f3)
+                Move(0, -100)
+            endif
             Select(orig[j]); Copy()
             Select(k); PasteInto()
         endif
@@ -20675,9 +20750,10 @@ while (i < \$argc)
             0u0441, 0u0443, 0u0445, 0u0455,\
             0u0456, 0u0458, 0u0474, 0u0475,\
             0u04ae, 0u04af, 0u04ba, 0u04bb,\
-            0u04c0, 0u04cf, 0u0501, 0u050c,\
-            0u051a, 0u051b, 0u051c, 0u051d,\
-            0u1d26] # キリル文字
+            0u04bd, 0u04c0, 0u04cf, 0u04e0,\
+            0u0500, 0u0501, 0u050c, 0u051a,\
+            0u051b, 0u051c, 0u051d, 0u1c82,\
+            0u1c83, 0u1c84, 0u1c85] # キリル文字
 
     j = 0
     while (j < SizeOf(orig))
@@ -20686,6 +20762,49 @@ while (i < \$argc)
             Select(${address_store_underline} + 1); Copy()
             Select(k); Paste()
             VFlip(); CorrectDirection()
+            if (orig[j] == 0u0440 \
+             || orig[j] == 0u0443 \
+             || orig[j] == 0u0458 \
+             || orig[j] == 0u04af \
+             || orig[j] == 0u051a \
+             || orig[j] == 0u051b)
+                Move(0, -100)
+            endif
+            Select(orig[j]); Copy()
+            Select(k); PasteInto()
+        endif
+        j += 1
+        k += 1
+    endloop
+
+    orig = [0u0184, 0u01a7, 0u01b7, 0u01bc,\
+            0u01bd, 0u01bf, 0u024c, 0u0261,\
+            0u028b, 0u0292, 0u054d, 0u054f,\
+            0u0555, 0u0563, 0u0566, 0u0570,\
+            0u0578, 0u057d, 0u0581, 0u0585,\
+            0u1d04, 0u1d0f, 0u1d11, 0u1d1c,\
+            0u1d20, 0u1d21, 0u1d22, 0u1d28,\
+            0u1e9d, 0u2374, 0ua731, 0ua76a,\
+            0ua76e, 0ua76f, 0ua7ab, 0ua7ae,\
+            0uab35] # ラテン文字
+
+    j = 0
+    while (j < SizeOf(orig))
+        Select(orig[j])
+        if (WorthOutputting())
+            Select(${address_store_otherspace} + 1); Copy()
+            Select(k); Paste()
+            if (orig[j] == 0u01bd \
+             || orig[j] == 0u01bf \
+             || orig[j] == 0u0261 \
+             || orig[j] == 0u0292 \
+             || orig[j] == 0u0563 \
+             || orig[j] == 0u0566 \
+             || orig[j] == 0u0581 \
+             || orig[j] == 0u2374 \
+             || orig[j] == 0ua76f)
+                Move(0, -100)
+            endif
             Select(orig[j]); Copy()
             Select(k); PasteInto()
         endif
