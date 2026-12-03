@@ -188,7 +188,7 @@ cv タグを有効にすることでより細かく見た目をカスタマイ�
 
 Cyroit は以下の環境でビルドできることを確認しています。
 
-- macOS Tahoe 27.2
+- macOS Golden Gate 27.2
 - GNU bash, version 5.3.20(1)-release (aarch64-apple-darwin25.6.0)
 - Python 3.14.8
 - FontForge 20251009
